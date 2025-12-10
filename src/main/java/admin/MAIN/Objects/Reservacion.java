@@ -3,7 +3,10 @@ package admin.MAIN.Objects;
 import java.time.LocalDateTime;
 
 public class Reservacion {
-
+    private static long nextId = 60;
+    public static long generateId() {
+        return nextId++;
+    }
     private long id;
     private String idSalon;
     private String nombre;

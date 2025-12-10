@@ -1,9 +1,19 @@
 package admin.MAIN;
-import admin.MAIN.Objects.*;
-import admin.MAIN.Registries.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Scanner;
+
+import admin.MAIN.Objects.Curso;
+import admin.MAIN.Objects.Horario;
+import admin.MAIN.Objects.Periodo;
+import admin.MAIN.Objects.Reservacion;
+import admin.MAIN.Objects.Salon;
+import admin.MAIN.Registries.CursoRegistry;
+import admin.MAIN.Registries.HorarioRegistry;
+import admin.MAIN.Registries.PeriodoRegistry;
+import admin.MAIN.Registries.ReservacionRegistry;
+import admin.MAIN.Registries.SalonRegistry;
 public class Main {
     private static final Scanner sc = new Scanner(System.in);
     private static final SalonRegistry salonRegistry = new SalonRegistry();
@@ -108,7 +118,9 @@ public class Main {
         String titulo = sc.nextLine().trim();
         System.out.print("Profesor: ");
         String prof = sc.nextLine().trim();
-        Curso c = new Curso(clave, secc, titulo, prof, 0);
+        System.out.print("Alumnos: ");
+        int alumnos = Integer.parseInt(sc.nextLine().trim());
+        Curso c = new Curso(clave, secc, titulo, prof, alumnos);
         cursoRegistry.addCurso(c);
         System.out.println("\nCurso registrado correctamente.\n");
         listarCursos();
@@ -232,15 +244,54 @@ public class Main {
     }
     private static void menuReservaciones() throws Exception {
         System.out.println("\n--- RESERVACIONES ---");
-        System.out.println("1) Listar reservaciones por fecha");
-        System.out.println("2) Eliminar reservación por ID");
+        System.out.println("1: Crear una reservacion");
+        System.out.println("2) Listar todas las reservaciones");
+        System.out.println("3) Listar reservaciones por fecha");
+        System.out.println("4) Eliminar reservación por ID");
         System.out.println("0) Volver");
         System.out.print("Opción: ");
         String op = sc.nextLine().trim();
         switch (op) {
-            case "1" -> listarReservacionesPorFecha();
-            case "2" -> eliminarReservacion();
+            case "1" -> crearReservacion();
+            case "2" -> listarReservaciones();
+            case "3" -> listarReservacionesPorFecha();
+            case "4" -> eliminarReservacion();
         }
+    }
+    private static void crearReservacion() throws Exception {
+        Reservacion r = new Reservacion();
+        r.setId(Reservacion.generateId());
+        System.out.print("ID Salón: ");
+        r.setIdSalon(sc.nextLine().trim());
+        System.out.print("Nombre de la reservación: ");
+        r.setNombre(sc.nextLine().trim());
+        System.out.print("Fecha (YYYY-MM-DD): ");
+        String fechaStr = sc.nextLine().trim();
+        System.out.print("Hora (0-23): ");
+        int hora = Integer.parseInt(sc.nextLine().trim());
+        System.out.print("Minuto (0-59): ");
+        int minuto = Integer.parseInt(sc.nextLine().trim());
+        LocalDateTime fechaHora = LocalDateTime.of(
+                java.time.LocalDate.parse(fechaStr),
+                java.time.LocalTime.of(hora, minuto)
+        );
+        r.setFecha(fechaHora);
+        System.out.print("Duración (minutos): ");
+        r.setDuracion(Integer.parseInt(sc.nextLine().trim()));
+        reservacionRegistry.insert(r);
+        System.out.println("\nReservación registrada correctamente.\n");
+        listarReservaciones();
+    }
+    private static void listarReservaciones() throws Exception {
+        List<Reservacion> all = reservacionRegistry.findAll();
+
+        System.out.println("========== TODAS LAS RESERVACIONES ==========");
+        if (all == null || all.isEmpty()) {
+            System.out.println("No hay reservaciones registradas.");
+        } else {
+            all.forEach(System.out::println);
+        }
+        System.out.println("==============================================");
     }
     private static void listarReservacionesPorFecha() throws Exception {
         System.out.print("Fecha (YYYY-MM-DD): ");
@@ -259,6 +310,6 @@ public class Main {
         long id = Long.parseLong(sc.nextLine().trim());
         reservacionRegistry.delete(id);
         System.out.println("\nReservación eliminada.\n");
-        listarReservacionesPorFecha();
+        listarReservaciones();
     }
 }

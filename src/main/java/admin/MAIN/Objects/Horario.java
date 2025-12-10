@@ -1,6 +1,6 @@
 package admin.MAIN.Objects;
 public class Horario {
-    private static long nextId = 1;
+    private static long nextId = 60;
     public static long generateId() {
         return nextId++;
     }
